@@ -9,12 +9,14 @@ OutputBaseFilename=TRIDIUM-OS-Setup-0.29-alpha
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=tridy.ico
 Uninstallable=yes
 
 [Languages]
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [Files]
+Source: "tridy.ico"; DestDir: "{app}"
 Source: "..\server.py"; DestDir: "{app}"
 Source: "..\device_state.py"; DestDir: "{app}"
 Source: "..\device_protocol.py"; DestDir: "{app}"
@@ -27,8 +29,8 @@ Source: "..\ALPHA_VALIDATION.md"; DestDir: "{app}"
 Name: "desktopicon"; Description: "Crear acceso directo en el escritorio"
 
 [Icons]
-Name: "{group}\TRIDY"; Filename: "{app}\Iniciar-TRIDY.bat"; WorkingDir: "{app}"
-Name: "{userdesktop}\TRIDY"; Filename: "{app}\Iniciar-TRIDY.bat"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{group}\TRIDY"; Filename: "{app}\Iniciar-TRIDY.bat"; WorkingDir: "{app}"; IconFilename: "{app}\tridy.ico"
+Name: "{userdesktop}\TRIDY"; Filename: "{app}\Iniciar-TRIDY.bat"; WorkingDir: "{app}"; IconFilename: "{app}\tridy.ico"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Iniciar-TRIDY.bat"; Description: "Iniciar TRIDY"; Flags: postinstall shellexec skipifsilent unchecked

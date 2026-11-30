@@ -43,6 +43,14 @@ const assert = require('node:assert/strict');
    if(result !== null) throw Error('Unauthorized command accepted');
   });
   assert.match(await page.locator('#remoteResult').textContent(), /No autorizado/);
+  await page.route('**/api/chat', route => route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Simulated offline'})}));
+  await page.evaluate(async()=>{document.getElementById('provider').value='openai';await cloud('Test offline recovery');});
+  assert.equal(await page.locator('#provider').inputValue(),'local');
+  assert.match(await page.locator('#notice').textContent(), /Modo local activo/);
+  assert.equal(await page.evaluate(()=>busy),false);
+  await page.evaluate(()=>reply('hola'));
+  assert.match(await page.locator('#speech').textContent(), /Hola/i);
+  await page.unroute('**/api/chat');
   assert.deepEqual(errors,[]);
   console.log('Browser smoke checks passed');
  } finally {await browser.close();}

@@ -25,6 +25,8 @@ Source: "..\Iniciar-TRIDY.bat"; DestDir: "{app}"
 Source: "..\simulator\index.html"; DestDir: "{app}\simulator"
 Source: "..\ALPHA_VALIDATION.md"; DestDir: "{app}"
 
+Source: "..\MANUAL_USUARIO.md"; DestDir: "{app}"
+
 [Tasks]
 Name: "desktopicon"; Description: "Crear acceso directo en el escritorio"
 

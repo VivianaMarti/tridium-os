@@ -51,6 +51,14 @@ const assert = require('node:assert/strict');
   await page.evaluate(()=>reply('hola'));
   assert.match(await page.locator('#speech').textContent(), /Hola/i);
   await page.unroute('**/api/chat');
+  await page.locator('#runDiagnostics').evaluate(el=>el.click());
+  await page.waitForFunction(()=>document.getElementById('diagnosticReport').textContent.includes('Servidor: conectado'));
+  assert.match(await page.locator('#diagnosticReport').textContent(), /Batería simulada/);
+  assert.match(await page.locator('#technicalLog').textContent(), /Diagnóstico solicitado/);
+  await page.evaluate(()=>{for(let i=0;i<60;i++)logTechnicalEvent('Evento de prueba');});
+  assert.equal(await page.evaluate(()=>technicalEvents.length),50);
+  await page.locator('#clearTechnicalLog').evaluate(el=>el.click());
+  assert.equal(await page.locator('#technicalLog').textContent(),'');
   assert.deepEqual(errors,[]);
   console.log('Browser smoke checks passed');
  } finally {await browser.close();}

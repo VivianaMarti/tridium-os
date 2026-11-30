@@ -21,16 +21,17 @@ class DeviceSession:
         if self._paired or self._attempts >= 5 or time.monotonic() >= self._expires:
             return None
         self._attempts += 1
-        if not isinstance(code, str) or not hmac.compare_digest(code, self._pair_code):
+        if not isinstance(code, str) or not hmac.compare_digest(code.encode('utf-8'), self._pair_code.encode('ascii')):
             return None
         self._paired = True
         return self._token
 
     def authorize(self, token):
-        return self._paired and isinstance(token, str) and hmac.compare_digest(token, self._token)
+        return self._paired and isinstance(token, str) and hmac.compare_digest(token.encode('utf-8'), self._token.encode('ascii'))
 
     def validate(self, message, token):
         return (self.authorize(token) and isinstance(message, dict)
+                and type(message.get("version")) is int
                 and message.get("version") == VERSION
                 and isinstance(message.get("command"), str)
                 and message["command"] in COMMANDS)

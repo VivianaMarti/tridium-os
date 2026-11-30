@@ -15,6 +15,17 @@ const assert = require('node:assert/strict');
   assert.match(await page.locator('#connectState').textContent(), /Despierto/);
   await page.reload();
   assert.equal(await page.locator('#quiet').isChecked(),true);
+  await page.evaluate(() => {
+   localStorage.setItem('tridyName','Ana');
+   localStorage.setItem('tridyFacts',JSON.stringify(['Me gusta el café']));
+  });
+  await page.reload();
+  assert.match(await page.locator('#speech').textContent(), /Ana/);
+  assert.match(await page.locator('#connectMemory').textContent(), /Recuerdos: 1/);
+  await page.locator('#forget').evaluate(el => el.click());
+  await page.reload();
+  assert.equal(await page.evaluate(() => localStorage.getItem('tridyName')),null);
+  assert.match(await page.locator('#connectMemory').textContent(), /Recuerdos: 0/);
   assert.deepEqual(errors,[]);
   console.log('Browser smoke checks passed');
  } finally {await browser.close();}

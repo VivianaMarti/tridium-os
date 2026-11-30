@@ -59,6 +59,15 @@ const assert = require('node:assert/strict');
   assert.equal(await page.evaluate(()=>technicalEvents.length),50);
   await page.locator('#clearTechnicalLog').evaluate(el=>el.click());
   assert.equal(await page.locator('#technicalLog').textContent(),'');
+  await page.locator('#central-quiet').evaluate(el=>{el.checked=false;el.dispatchEvent(new Event('change'));});
+  assert.equal(await page.locator('#quiet').isChecked(),false);
+  await page.locator('#quiet').evaluate(el=>{el.checked=true;el.dispatchEvent(new Event('change'));});
+  assert.equal(await page.locator('#central-quiet').isChecked(),true);
+  await page.locator('#central-personality').evaluate(el=>{el.value='calm';el.dispatchEvent(new Event('change'));});
+  assert.equal(await page.locator('#personality').inputValue(),'calm');
+  await page.reload();
+  assert.equal(await page.locator('#central-personality').inputValue(),'calm');
+  assert.equal(await page.locator('#central-quiet').isChecked(),true);
   assert.deepEqual(errors,[]);
   console.log('Browser smoke checks passed');
  } finally {await browser.close();}

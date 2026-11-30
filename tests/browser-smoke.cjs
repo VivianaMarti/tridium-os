@@ -38,6 +38,11 @@ const assert = require('node:assert/strict');
   assert.match(await page.locator('#speech').textContent(), /Ganaste/);
   await page.evaluate(() => { startGame(); reply('cancelar'); });
   assert.equal(await page.evaluate(() => target),null);
+  await page.evaluate(async () => {
+   const result = await deviceRequest('command',{version:1,command:'status'});
+   if(result !== null) throw Error('Unauthorized command accepted');
+  });
+  assert.match(await page.locator('#remoteResult').textContent(), /No autorizado/);
   assert.deepEqual(errors,[]);
   console.log('Browser smoke checks passed');
  } finally {await browser.close();}

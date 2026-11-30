@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parent
 FILES = (
     "server.py", "device_state.py", "device_protocol.py",
     "launch_tridy.py", "Iniciar-TRIDY.bat", "Crear-acceso-directo.ps1",
-    "simulator/index.html", "ALPHA_VALIDATION.md",
+    "simulator/index.html", "ALPHA_VALIDATION.md", "MANUAL_USUARIO.md",
 )
 
 def main():

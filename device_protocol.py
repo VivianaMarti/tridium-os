@@ -14,6 +14,16 @@ class DeviceSession:
         self._attempts = 0
         self._paired = False
 
+    def renew_pairing(self):
+        """Trusted local operator only; never exposed as a remote command."""
+        if self._paired:
+            raise PermissionError("Revoke existing session first")
+        self._pair_code = str(secrets.randbelow(1000000)).zfill(6)
+        self._token = secrets.token_urlsafe(32)
+        self._expires = time.monotonic() + 120
+        self._attempts = 0
+        return self._pair_code
+
     def pairing_code(self):
         return self._pair_code
 

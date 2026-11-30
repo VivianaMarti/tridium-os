@@ -1,4 +1,6 @@
 import os,json,urllib.request,urllib.error
+from device_state import DeviceController
+controller=DeviceController()
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from pathlib import Path
 os.chdir(Path(__file__).resolve().parent)
@@ -11,6 +13,8 @@ class Handler(SimpleHTTPRequestHandler):
   if self.path=='/': self.path='/simulator/'
   super().do_GET()
  def do_POST(self):
+  if self.path in ('/api/device/pair','/api/device/command'):
+   self.device_request(); return
   if self.path!='/api/chat': self.send_error(404); return
   try:
    if self.headers.get('Origin') not in (None,'http://localhost:8765','http://127.0.0.1:8765'): raise ValueError('Origen no permitido')
@@ -36,8 +40,25 @@ class Handler(SimpleHTTPRequestHandler):
    self.respond(200,{'reply':answer})
   except ValueError as e: self.respond(400,{'error':str(e)})
   except Exception: self.respond(502,{'error':'Proveedor no disponible o configuración incorrecta'})
+ def device_request(self):
+  try:
+   if self.headers.get('Origin') not in (None,'http://localhost:8765','http://127.0.0.1:8765'): raise PermissionError()
+   size=int(self.headers.get('Content-Length','0'))
+   if not 0<size<=4096: raise ValueError()
+   d=json.loads(self.rfile.read(size))
+   if not isinstance(d,dict): raise ValueError()
+   if self.path.endswith('/pair'):
+    token=controller.pair(d.get('code'))
+    if not token: raise PermissionError()
+    self.respond(200,{'token':token})
+   else:
+    token=self.headers.get('Authorization','').removeprefix('Bearer ')
+    self.respond(200,controller.command(d,token))
+  except PermissionError: self.respond(403,{'error':'No autorizado'})
+  except (ValueError,TypeError): self.respond(400,{'error':'Solicitud inválida'})
  def respond(self,status,data):
   self.send_response(status); self.send_header('Content-Type','application/json'); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(json.dumps(data).encode())
 if __name__=='__main__':
  print('TRIDY: http://localhost:8765/simulator/')
+ print('Código de vinculación local (válido 2 minutos):',controller.session.pairing_code(),flush=True)
  ThreadingHTTPServer(('127.0.0.1',8765),Handler).serve_forever()

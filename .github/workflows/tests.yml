@@ -44,3 +44,21 @@ jobs:
           path: dist/TRIDIUM-OS-0.29-alpha.zip
           if-no-files-found: error
           retention-days: 14
+  windows-installer:
+    needs: tests
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile installer
+        shell: pwsh
+        run: |
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $compiler)) { throw 'Inno Setup compiler unavailable' }
+          & $compiler installer\TRIDIUM.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TRIDIUM-Windows-installer
+          path: dist/TRIDIUM-OS-Setup-0.29-alpha.exe
+          if-no-files-found: error
+          retention-days: 14

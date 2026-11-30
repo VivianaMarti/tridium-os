@@ -27,6 +27,8 @@ Source: "..\ALPHA_VALIDATION.md"; DestDir: "{app}"
 
 Source: "..\MANUAL_USUARIO.md"; DestDir: "{app}"
 
+Source: "..\ARQUITECTURA.md"; DestDir: "{app}"
+
 [Tasks]
 Name: "desktopicon"; Description: "Crear acceso directo en el escritorio"
 

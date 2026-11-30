@@ -9,6 +9,9 @@ class DeviceController:
         self.battery = 100
         self.sleeping = False
         self.last_event = None
+        self.obstacle = False
+        self.lifted = False
+        self.motion_allowed = False
 
     def pair(self, code):
         with self.lock:
@@ -17,7 +20,8 @@ class DeviceController:
     def telemetry(self):
         return {"device_id": self.session.device_id, "battery": self.battery,
                 "sleeping": self.sleeping, "last_event": self.last_event,
-                "hardware": "simulated"}
+                "hardware": "simulated", "obstacle": self.obstacle,
+                "lifted": self.lifted, "motion_allowed": self.motion_allowed}
 
     def command(self, message, token):
         with self.lock:
@@ -41,3 +45,21 @@ class DeviceController:
             self.battery = value
             if value <= 5:
                 self.sleeping = True
+
+    def sensor_event(self, kind, value):
+        """Trusted local adapter only. Never accepts remote motor commands."""
+        with self.lock:
+            if kind == "proximity_cm":
+                if type(value) not in (int, float) or not 0 <= value <= 1000:
+                    raise ValueError("Invalid distance")
+                self.obstacle = value <= 20
+                self.last_event = "obstacle" if self.obstacle else "clear"
+            elif kind in ("touch", "lift"):
+                if type(value) is not bool:
+                    raise ValueError("Invalid sensor state")
+                if kind == "lift":
+                    self.lifted = value
+                self.last_event = kind if value else kind + "_released"
+            else:
+                raise ValueError("Unknown sensor")
+            return self.telemetry()

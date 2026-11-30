@@ -26,6 +26,18 @@ const assert = require('node:assert/strict');
   await page.reload();
   assert.equal(await page.evaluate(() => localStorage.getItem('tridyName')),null);
   assert.match(await page.locator('#connectMemory').textContent(), /Recuerdos: 0/);
+  await page.evaluate(() => {
+   document.getElementById('lang').value='es-AR';
+   document.getElementById('provider').value='local';
+   reply('estoy triste');
+  });
+  assert.match(await page.locator('#status').textContent(), /tired/);
+  await page.evaluate(() => reply('estoy feliz'));
+  assert.match(await page.locator('#status').textContent(), /happy/);
+  await page.evaluate(() => { startGame(); target=7; reply('7'); });
+  assert.match(await page.locator('#speech').textContent(), /Ganaste/);
+  await page.evaluate(() => { startGame(); reply('cancelar'); });
+  assert.equal(await page.evaluate(() => target),null);
   assert.deepEqual(errors,[]);
   console.log('Browser smoke checks passed');
  } finally {await browser.close();}

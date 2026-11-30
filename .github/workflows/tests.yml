@@ -12,3 +12,10 @@ jobs:
           python-version: '3.11'
       - run: python -m compileall -q server.py device_state.py device_protocol.py
       - run: python -m unittest discover -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check simulator JavaScript syntax
+        run: |
+          python -c "import re,pathlib; s=pathlib.Path('simulator/index.html').read_text(); scripts=re.findall(r'<script[^>]*>(.*?)</script>',s,re.S); assert scripts; pathlib.Path('/tmp/tridy-check.js').write_text('\n'.join(scripts))"
+          node --check /tmp/tridy-check.js

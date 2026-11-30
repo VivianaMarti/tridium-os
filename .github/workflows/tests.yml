@@ -19,3 +19,18 @@ jobs:
         run: |
           python -c "import re,pathlib; s=pathlib.Path('simulator/index.html').read_text(); scripts=re.findall(r'<script[^>]*>(.*?)</script>',s,re.S); assert scripts; pathlib.Path('/tmp/tridy-check.js').write_text('\n'.join(scripts))"
           node --check /tmp/tridy-check.js
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Run browser smoke test
+        run: |
+          python server.py > /tmp/tridy-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/api/status > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8765/api/status > /dev/null
+          node tests/browser-smoke.cjs
